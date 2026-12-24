@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#050a1c">
+  <title>10 things I like about you</title>
+  <meta name="claude:search" content="A quiet interactive letter. One Ready button opens a muted red envelope sealed with gold wax. Opening it reveals a snowy night with falling snow, a slow aurora and a shooting star every two seconds while three songs play in a loop. A seven paragraph letter types itself one paragraph at a time with a Continue button, then fades into a final sentence. Also known as a digital letter or snowy surprise card.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;1,300&family=Newsreader:ital,wght@0,400;0,500;1,400&family=Nothing+You+Could+Do&family=Parisienne&display=swap">
+  <link rel="stylesheet" href="./style.css?v=20261224a">
+</head>
+<body data-stage="gate">
+
+  <!-- wax colours, used by every seal -->
+  <svg class="defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      <radialGradient id="wax" cx=".34" cy=".28" r=".85">
+        <stop offset="0" stop-color="#f7e09a"/>
+        <stop offset=".45" stop-color="#d5ab47"/>
+        <stop offset=".85" stop-color="#98701f"/>
+        <stop offset="1" stop-color="#6c4c14"/>
+      </radialGradient>
+      <radialGradient id="wax-blue" cx=".34" cy=".28" r=".85">
+        <stop offset="0" stop-color="#cfe2ff"/>
+        <stop offset=".45" stop-color="#6f9be0"/>
+        <stop offset=".85" stop-color="#3563ab"/>
+        <stop offset="1" stop-color="#21427a"/>
+      </radialGradient>
+    </defs>
+  </svg>
+
+  <!-- The night outside, back to front -->
+  <div class="scene" aria-hidden="true">
+    <canvas id="sky"></canvas>
+    <canvas id="stars"></canvas>
+    <canvas id="aurora"></canvas>
+    <div id="meteors"></div>
+    <canvas id="land"></canvas>
+    <canvas id="lights"></canvas>
+    <div id="smoke"><i></i><i></i><i></i></div>
+    <div id="snow"></div>
+  </div>
+
+  <!-- Opening screen -->
+  <main class="gate" id="gate">
+    <div class="gate-inner">
+      <h1>Are you ready?</h1>
+      <div class="flourish" aria-hidden="true"></div>
+      <button class="ready" id="ready" type="button">Ready</button>
+    </div>
+  </main>
+
+  <!-- Envelope -->
+  <div class="env" id="env" role="button" tabindex="-1" aria-label="Open the envelope">
+    <div class="env-bob">
+      <div class="env-body">
+        <div class="env-shadow"></div>
+        <div class="env-back"></div>
+        <div class="env-card"></div>
+        <div class="env-front">
+          <i class="l"></i><i class="r"></i><i class="b"></i>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 0L50 51.9L100 0"/>
+            <path d="M0 100L50 47L100 100"/>
+          </svg>
+        </div>
+        <div class="env-note">I hope this makes you smile, just like I used to.</div>
+        <div class="env-flap">
+          <i class="ff">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path class="edge" d="M0 0L50 100L100 0"/>
+              <path class="foil" d="M6 5L50 90L94 5"/>
+            </svg>
+          </i>
+          <i class="fb">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path class="foil" d="M6 95L50 10L94 95"/>
+            </svg>
+          </i>
+        </div>
+        <div class="seal"><div class="h hl"></div><div class="h hr"></div></div>
+      </div>
+      <div class="env-hint">Are you sure you're ready?</div>
+    </div>
+  </div>
+
+  <!-- gold sparks from the seal and from taps on the sky -->
+  <div id="sparks" aria-hidden="true"></div>
+
+  <!-- The letter -->
+  <section class="paper" id="paper" role="region" aria-label="Your letter" tabindex="-1" hidden>
+    <div class="paper-seal" aria-hidden="true"></div>
+    <div class="scroll-wrap">
+      <div class="scroll" id="scroll"></div>
+    </div>
+    <div class="foot" id="foot" data-s="idle">
+      <div class="progress" id="progress" aria-hidden="true"></div>
+      <span class="hint">Tap the letter to skip the typing</span>
+      <button class="cont" id="cont" type="button">Continue</button>
+    </div>
+  </section>
+
+  <!-- The blue letter -->
+  <section class="paper blue" id="qpaper" role="region" aria-label="A question for you" tabindex="-1" hidden>
+    <div class="paper-seal" aria-hidden="true"></div>
+    <div class="scroll-wrap">
+      <div class="scroll" id="qscroll"></div>
+    </div>
+    <div class="foot" id="qfoot" data-s="idle">
+      <div class="progress" id="qprogress" aria-hidden="true"></div>
+      <span class="hint">Tap the letter to skip the typing</span>
+      <button class="cont" id="qclose" type="button">Flip</button>
+    </div>
+  </section>
+
+  <!-- The photo in the tree star, and the letter on its back -->
+  <div class="star-veil" id="starView" hidden>
+    <div class="star-card" id="starCard">
+      <img src="star-photo.jpg" alt="A bouquet of photos with the words: hope this'll make you smile">
+      <button class="star-flip" id="starFlip" type="button">Flip</button>
+    </div>
+  </div>
+  <section class="paper star-letter" id="spaper" role="region" aria-label="A letter behind the photo" tabindex="-1" hidden>
+    <div class="scroll-wrap">
+      <div class="scroll" id="sscroll"></div>
+    </div>
+    <div class="foot" id="sfoot" data-s="idle">
+      <div class="progress" id="sprogress" aria-hidden="true"></div>
+      <span class="hint">Tap the letter to skip the typing</span>
+      <button class="cont" id="scont" type="button">Continue</button>
+    </div>
+  </section>
+  <button class="round star-shut" id="starShut" type="button" aria-label="Close" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+  </button>
+
+  <!-- Ending -->
+  <section class="final" id="final" aria-live="polite" hidden></section>
+  <button class="again ask" id="ask" type="button">2nd letter</button>
+  <button class="again" id="again" type="button">1st letter</button>
+
+  <!-- Music control and notices -->
+  <button class="sound" id="sound" type="button" aria-label="Pause the music">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="speaker" d="M4 9.5v5h3.6l4.9 4V5.5l-4.9 4z"/>
+      <path class="wave" d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.6a7.6 7.6 0 0 1 0 10.8"/>
+      <path class="slash" d="M16 9.5l5 5M21 9.5l-5 5"/>
+    </svg>
+  </button>
+  <div class="toast" id="toast" role="status"></div>
+  <audio id="music" preload="none"></audio>
+
+  <!-- hidden: the cabin, the room inside and the black paper -->
+  <button class="secret secret-door" id="secretDoor" type="button" tabindex="-1" aria-label="Cabin"></button>
+  <div class="world" id="world" hidden>
+    <div class="layer" id="outside"><canvas id="walk" aria-hidden="true"></canvas></div>
+    <div class="layer" id="room" hidden>
+      <canvas id="roomCanvas" role="img" aria-label="A cabin room with a Christmas tree, a fireplace and presents"></canvas>
+      <button class="secret" id="secretGift" type="button" tabindex="-1" aria-label="Present"></button>
+      <button class="secret" id="secretStar" type="button" tabindex="-1" aria-label="Tree star"></button>
+      <button class="secret" id="secretNote" type="button" tabindex="-1" aria-label="Sticky note"></button>
+    </div>
+    <button class="round back" id="back" type="button" aria-label="Back outside" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>
+    </button>
+    <div class="note-veil" id="notePop" hidden>
+      <div class="sticky" role="dialog" aria-modal="true" aria-label="A note from the tree">
+        <i class="pin" aria-hidden="true"></i>
+        <div class="turn">
+          <div class="face" id="noteFront">
+            <p>If you ever ask me whether I still love you, my answer will be yes. You can try it out if you want to.</p>
+          </div>
+          <div class="face back-face" id="noteBack" aria-hidden="true">
+            <p>I'll miss you, I really will. More than you probably know, and I wish things could've turned out differently.</p>
+          </div>
+        </div>
+        <button class="sticky-flip" id="noteFlip" type="button" aria-label="Flip the note">flip &#8635;</button>
+        <button class="sticky-shut" id="noteShut" type="button" aria-label="Close the note">&times;</button>
+      </div>
+    </div>
+  </div>
+  <div class="night-paper" id="nightPaper" hidden>
+    <section class="black">
+      <canvas id="reveal-canvas" role="img" aria-label="A portrait"></canvas>
+      <div class="lily-stage" id="lilyStage" hidden>
+        <canvas id="lily-canvas" role="img" aria-label="A bouquet of blue and white lilies tied with a light blue ribbon, growing and blooming in ASCII characters, with a blue butterfly flying around it"></canvas>
+      </div>
+      <button class="round shut" id="shut" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+      </button>
+      <button class="flip-btn" id="flipPaper" type="button" aria-label="Flip the paper over">Flip</button>
+      <p id="credit">by <span>Aaron C.</span></p>
+    </section>
+  </div>
+  <audio id="song" src="forever-in-me.mp3" loop preload="auto" playsinline></audio>
+  <audio id="flower" src="flower.mp3" loop preload="auto" playsinline></audio>
+
+  <script src="art.js"></script>
+  <script src="portrait.js"></script>
+  <script src="reveal.js"></script>
+  <script src="lily.js"></script>
+  <script src="inside.js"></script>
+  <script src="secret.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
